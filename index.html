@@ -1,35 +1,899 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hans">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SkyPulse Airlines (云途航司) — Official Site, Support &amp; Privacy Policy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>云途航司 SkyPulse Airlines — 3D 全球航空大亨模拟官方网站</title>
+  <meta name="description" content="云途航司（SkyPulse Airlines）：120Hz Flighty 级暗黑 3D 昼夜地球航空经营模拟游戏。收录 366 座真实机场、C919 与协和号等 96 款真机蓝图，独创折叠屏与 iPad 3DS 双屏塔台操控。现已登陆 App Store 与 Android！" />
+  <meta property="og:title" content="云途航司 SkyPulse Airlines — 3D 全球航空帝国模拟" />
+  <meta property="og:description" content="转动 120Hz 昼夜 3D 地球，调度 96 款真实客货机飞遍全球 366 城。iOS / iPadOS / macOS / Android 免费下载！" />
+  <meta property="og:image" content="https://q980516-cmd.github.io/assets/hero_3ds.jpg" />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="apple-touch-icon" href="assets/icon.png" />
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #070d19; color: #e8eef7; max-width: 780px; margin: 0 auto; padding: 36px 20px; line-height: 1.65; }
-    h1, h2 { color: #57e3db; }
-    .card { background: #111a2c; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 22px; margin-bottom: 20px; }
-    a { color: #73edd2; }
+    :root {
+      --bg-deep: #050a14;
+      --bg-panel: rgba(13, 23, 40, 0.78);
+      --bg-panel-solid: #0d1728;
+      --border: rgba(115, 237, 210, 0.18);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --cyan: #57e6dc;
+      --mint: #5bf5b5;
+      --gold: #ffcb47;
+      --violet: #bc93ff;
+      --text-main: #f1f6ff;
+      --text-muted: #98abc6;
+      --max-w: 1160px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg-deep); color: var(--text-main); }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 10%, rgba(87, 230, 220, 0.12), transparent 42%),
+                  radial-gradient(circle at 82% 28%, rgba(188, 147, 255, 0.11), transparent 45%),
+                  var(--bg-deep);
+      color: var(--text-main);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--cyan); text-decoration: none; transition: opacity 0.2s ease, transform 0.2s ease; }
+    a:hover { opacity: 0.9; }
+
+    /* Top Sticky Glass Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(5, 10, 20, 0.78);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .nav-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 18px;
+      color: #fff;
+    }
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(87, 230, 220, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--cyan);
+      font-weight: 500;
+      display: block;
+      line-height: 1.1;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 14px;
+    }
+    .nav-links a { color: var(--text-muted); font-weight: 500; }
+    .nav-links a:hover { color: #fff; }
+    .lang-btn {
+      background: rgba(87, 230, 220, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(87, 230, 220, 0.42);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .lang-btn:hover { background: rgba(87, 230, 220, 0.24); }
+
+    @media (max-width: 760px) {
+      .nav-links a.hide-mobile { display: none; }
+      .nav-links { gap: 12px; }
+    }
+
+    /* Hero Section with Live Radar Canvas */
+    .hero-wrap {
+      position: relative;
+      padding: 64px 20px 56px;
+      overflow: hidden;
+    }
+    #sky-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: var(--max-w);
+      margin: 0 auto;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 44px;
+      align-items: center;
+    }
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; text-align: center; gap: 36px; }
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(87, 230, 220, 0.12);
+      border: 1px solid rgba(87, 230, 220, 0.45);
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 10px var(--mint);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+
+    .hero-title {
+      font-size: clamp(34px, 5vw, 56px);
+      line-height: 1.14;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+    .hero-title .grad {
+      background: linear-gradient(95deg, #57e6dc 0%, #7bf7b5 52%, #ffcb47 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+      font-size: clamp(15px, 1.8vw, 18px);
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      max-width: 580px;
+    }
+    @media (max-width: 960px) {
+      .hero-desc { margin-left: auto; margin-right: auto; }
+    }
+
+    /* Download CTA Buttons */
+    .cta-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    @media (max-width: 960px) {
+      .cta-stack { align-items: center; }
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    @media (max-width: 960px) {
+      .cta-row { justify-content: center; }
+    }
+
+    .btn-primary, .btn-android {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      border: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #57e6dc 0%, #65b8ff 100%);
+      color: #04101d;
+      box-shadow: 0 10px 32px rgba(87, 230, 220, 0.32);
+    }
+    .btn-android {
+      background: linear-gradient(135deg, #5bf5b5 0%, #34d399 100%);
+      color: #04150f;
+      box-shadow: 0 10px 32px rgba(91, 245, 181, 0.26);
+    }
+    .btn-primary:hover, .btn-android:hover {
+      transform: translateY(-2px);
+      opacity: 1;
+    }
+    .btn-sub {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.78;
+      line-height: 1.1;
+    }
+    .store-regions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .chip-link {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 12px;
+    }
+    .chip-link:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Gift Code Ticket */
+    .gift-ticket {
+      margin-top: 10px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: rgba(255, 203, 71, 0.10);
+      border: 1px dashed rgba(255, 203, 71, 0.55);
+      font-size: 13.5px;
+    }
+    .gift-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      background: rgba(255, 203, 71, 0.15);
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    .copy-btn {
+      background: var(--gold);
+      color: #161104;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .copy-btn:hover { opacity: 0.9; }
+
+    /* Hero Visual Composition */
+    .hero-visual {
+      position: relative;
+      padding: 10px 0 24px;
+    }
+    .hero-card-3ds {
+      width: 92%;
+      border-radius: 26px;
+      border: 1.5px solid rgba(188, 147, 255, 0.45);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 48px rgba(188, 147, 255, 0.22);
+      transform: perspective(1000px) rotateY(-5deg) rotateX(2deg);
+      display: block;
+    }
+    .hero-phone-float {
+      position: absolute;
+      right: 0;
+      bottom: -8px;
+      width: 39%;
+      border-radius: 24px;
+      border: 2px solid rgba(87, 230, 220, 0.55);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78), 0 0 36px rgba(87, 230, 220, 0.28);
+    }
+    @media (max-width: 960px) {
+      .hero-card-3ds { width: 90%; margin: 0 auto; transform: none; }
+      .hero-phone-float { width: 34%; right: 3%; }
+    }
+
+    /* Stats Strip */
+    .stats-strip {
+      margin-top: 48px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      padding: 22px;
+      border-radius: 22px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+    }
+    @media (max-width: 700px) {
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-item { text-align: center; }
+    .stat-num {
+      font-size: clamp(26px, 3.2vw, 36px);
+      font-weight: 800;
+      color: var(--cyan);
+      line-height: 1.15;
+    }
+    .stat-label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+    /* Sections */
+    section { padding: 68px 20px; }
+    .sec-head { text-align: center; max-width: 680px; margin: 0 auto 44px; }
+    .sec-tag {
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .sec-title { font-size: clamp(26px, 3.6vw, 38px); font-weight: 800; margin-bottom: 12px; }
+    .sec-sub { color: var(--text-muted); font-size: 15.5px; }
+
+    /* Bento Feature Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    @media (max-width: 920px) {
+      .bento-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .bento-grid { grid-template-columns: 1fr; }
+    }
+    .bento-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 26px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .bento-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(87, 230, 220, 0.42);
+    }
+    .bento-icon {
+      font-size: 28px;
+      margin-bottom: 14px;
+      display: inline-block;
+    }
+    .bento-card h3 { font-size: 19px; margin-bottom: 8px; color: #fff; }
+    .bento-card p { font-size: 14.5px; color: var(--text-muted); }
+
+    /* Screenshot Showcase */
+    .gallery-scroll {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .gallery-scroll {
+        display: flex;
+        overflow-x: auto;
+        padding-bottom: 14px;
+        scroll-snap-type: x mandatory;
+      }
+      .gallery-item { min-width: 230px; scroll-snap-align: center; }
+    }
+    .gallery-item {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 10px;
+      text-align: center;
+    }
+    .gallery-item img {
+      width: 100%;
+      border-radius: 16px;
+      display: block;
+    }
+    .gallery-cap {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      font-weight: 600;
+    }
+
+    .ipad-banner {
+      margin-top: 26px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    @media (max-width: 860px) {
+      .ipad-banner { grid-template-columns: 1fr; }
+    }
+    .ipad-banner img {
+      width: 100%;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 18px 48px rgba(0,0,0,0.55);
+    }
+
+    /* Download Hub Section */
+    .download-box {
+      background: linear-gradient(145deg, rgba(16, 30, 54, 0.92), rgba(9, 17, 32, 0.96));
+      border: 1px solid rgba(87, 230, 220, 0.35);
+      border-radius: 28px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Support & Privacy Legal Cards */
+    .legal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 820px) {
+      .legal-grid { grid-template-columns: 1fr; }
+    }
+    .legal-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 28px;
+    }
+    .legal-card h2 { color: var(--cyan); font-size: 22px; margin-bottom: 12px; }
+    .legal-card p, .legal-card li { font-size: 14px; color: var(--text-muted); margin-bottom: 10px; }
+    .legal-card ul { padding-left: 18px; margin-bottom: 12px; }
+
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 32px 20px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Toast & WeChat In-App Guide Modal */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #10b981;
+      color: #031811;
+      font-weight: 700;
+      padding: 12px 22px;
+      border-radius: 999px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+      font-size: 14px;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    #wx-mask {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 8, 16, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      padding: 28px;
+      text-align: right;
+    }
+    .wx-card {
+      display: inline-block;
+      text-align: left;
+      max-width: 360px;
+      background: #122038;
+      border: 1.5px solid var(--cyan);
+      border-radius: 20px;
+      padding: 22px;
+      margin-top: 12px;
+      color: #fff;
+    }
   </style>
 </head>
 <body>
-  <h1>✈️ SkyPulse Airlines · 云途航司</h1>
-  <div class="card" id="support">
-    <h2>Support / 技术支持</h2>
-    <p>Thank you for playing <strong>SkyPulse Airlines (云途航司)</strong> on iOS, iPadOS, macOS, and Android! If you encounter any issues, need assistance with restoring App Store or Google Play purchases, or have gameplay suggestions, please contact us:</p>
-    <ul>
-      <li>GitHub Issues: <a href="https://github.com/q980516-cmd/SkyPulseAirlines/issues">github.com/q980516-cmd/SkyPulseAirlines/issues</a></li>
-      <li>Email: <a href="mailto:q980516@gmail.com">q980516@gmail.com</a></li>
-    </ul>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <img src="assets/icon.png" alt="SkyPulse Airlines Icon" />
+        <div>
+          <span data-zh="云途航司" data-en="SkyPulse Airlines">云途航司</span>
+          <span class="brand-sub">3D Global Airline Tycoon</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#features" class="hide-mobile" data-zh="核心特色" data-en="Features">核心特色</a>
+        <a href="#gallery" class="hide-mobile" data-zh="实机画面" data-en="Screenshots">实机画面</a>
+        <a href="#download" data-zh="立即下载" data-en="Download">立即下载</a>
+        <a href="#support" class="hide-mobile" data-zh="技术支持" data-en="Support">技术支持</a>
+        <a href="#privacy" data-zh="隐私政策" data-en="Privacy">隐私政策</a>
+        <button class="lang-btn" id="lang-toggle" onclick="toggleLang()">EN / 中文</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <div class="hero-wrap">
+    <canvas id="sky-canvas"></canvas>
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <div class="pill-badge">
+            <span class="pulse-dot"></span>
+            <span data-zh="现已正式上线 · iOS / iPadOS / macOS / Android 双端原生" data-en="Now Live · Native for iOS, iPadOS, macOS & Android">现已正式上线 · iOS / iPadOS / macOS / Android 双端原生</span>
+          </div>
+          <h1 class="hero-title">
+            <span data-zh="在指尖点亮" data-en="Command Your">在指尖点亮</span><br />
+            <span class="grad" data-zh="全球 3D 航线帝国" data-en="Global 3D Airline Empire">全球 3D 航线帝国</span>
+          </h1>
+          <p class="hero-desc" data-zh="从一座基地机场与一架支线客机起步，转动 120Hz Flighty 级暗黑昼夜三维地球。调配 C909、C919、A350 与超音速协和号等 96 款真机飞遍全球 366 城，体验折叠屏与 iPad 独创 3DS 上下双屏塔台操纵！" data-en="Start with one hub and a regional jet on a 120Hz Flighty-inspired 3D day/night Earth. Dispatch 96 real aircraft across 366 world airports, hedge fuel, acquire rival airlines, and command from our signature 3DS Dual-Screen Cockpit.">
+            从一座基地机场与一架支线客机起步，转动 120Hz Flighty 级暗黑昼夜三维地球。调配 C909、C919、A350 与超音速协和号等 96 款真机飞遍全球 366 城，体验折叠屏与 iPad 独创 3DS 上下双屏塔台操纵！
+          </p>
+
+          <div class="cta-stack">
+            <div class="cta-row">
+              <a id="apple-main-btn" class="btn-primary" href="https://apps.apple.com/hk/app/%E4%BA%91%E9%80%94%E8%88%AA%E5%8F%B8/id6838982871" target="_blank" rel="noopener">
+                <span style="font-size:24px;"></span>
+                <span>
+                  <span data-zh="App Store 免费下载" data-en="Download on App Store">App Store 免费下载</span>
+                  <span class="btn-sub" data-zh="iPhone · iPad · Mac 通用包" data-en="Universal for iPhone, iPad & Mac">iPhone · iPad · Mac 通用包</span>
+                </span>
+              </a>
+
+              <a class="btn-android" href="downloads/SkyPulseAirlines_v1.0.0_release.apk" download="SkyPulseAirlines_v1.0.0_release.apk" onclick="handleApkClick(event)">
+                <span style="font-size:22px;">🤖</span>
+                <span>
+                  <span data-zh="Android 正式版直下" data-en="Download Android APK">Android 正式版直下</span>
+                  <span class="btn-sub" data-zh="v1.0.0 官方签名包 · 14 MB" data-en="v1.0.0 Official Signed APK · 14 MB">v1.0.0 官方签名包 · 14 MB</span>
+                </span>
+              </a>
+            </div>
+
+            <div class="store-regions">
+              <span data-zh="App Store 分区直达：" data-en="App Store Regions:">App Store 分区直达：</span>
+              <a class="chip-link" href="https://apps.apple.com/hk/app/%E4%BA%91%E9%80%94%E8%88%AA%E5%8F%B8/id6838982871" target="_blank" rel="noopener">🇭🇰 港区 HK</a>
+              <a class="chip-link" href="https://apps.apple.com/tw/app/%E4%BA%91%E9%80%94%E8%88%AA%E5%8F%B8/id6838982871" target="_blank" rel="noopener">🇹🇼 台区 TW</a>
+              <a class="chip-link" href="https://apps.apple.com/us/app/%E4%BA%91%E9%80%94%E8%88%AA%E5%8F%B8/id6838982871" target="_blank" rel="noopener">🇺🇸 美区 US</a>
+              <a class="chip-link" href="https://apps.apple.com/jp/app/%E4%BA%91%E9%80%94%E8%88%AA%E5%8F%B8/id6838982871" target="_blank" rel="noopener">🇯🇵 日区 JP</a>
+              <a class="chip-link" href="https://github.com/q980516-cmd/q980516-cmd.github.io/releases/download/v1.0.0/SkyPulseAirlines_v1.0.0_release.apk" target="_blank" rel="noopener" data-zh="⚡ 安卓 GitHub 备用节点" data-en="⚡ APK Mirror">⚡ 安卓 GitHub 备用节点</a>
+            </div>
+
+            <div class="gift-ticket">
+              <span data-zh="🎁 开航福利兑换码：" data-en="🎁 Launch Gift Code:">🎁 开航福利兑换码：</span>
+              <span class="gift-code">SKYPULSE</span>
+              <button class="copy-btn" onclick="copyGiftCode()" data-zh="一键复制" data-en="Copy Code">一键复制</button>
+              <span style="font-size:12px;color:var(--text-muted);" data-zh="（游戏内右上角 设置 ⚙️ → 兑换码 领取启动金）" data-en="(Redeem in Settings ⚙️ → Gift Code)">（游戏内右上角 设置 ⚙️ → 兑换码 领取启动金）</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <img class="hero-card-3ds" src="assets/hero_3ds.jpg" alt="SkyPulse Airlines 3DS Foldable Dual-Screen Cockpit" />
+          <img class="hero-phone-float" src="assets/shot_globe.jpg" alt="SkyPulse Airlines 3D Flighty Globe" />
+        </div>
+      </div>
+
+      <!-- Key Metrics -->
+      <div class="stats-strip">
+        <div class="stat-item">
+          <div class="stat-num">366</div>
+          <div class="stat-label" data-zh="真实 IATA 全球机场" data-en="Real IATA World Airports">真实 IATA 全球机场</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">96</div>
+          <div class="stat-label" data-zh="客货机与超音速工程蓝图" data-en="Passenger, Cargo & Supersonic Jets">客货机与超音速工程蓝图</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">120Hz</div>
+          <div class="stat-label" data-zh="原生 3D 晨昏线极光地球" data-en="Native 3D Solar Terminator Globe">原生 3D 晨昏线极光地球</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">0</div>
+          <div class="stat-label" data-zh="强制弹窗广告 · 免注册本地存档" data-en="Forced Pop-up Ads · Offline Ready">强制弹窗广告 · 免注册本地存档</div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="card" id="privacy">
-    <h2>Privacy Policy / 隐私政策</h2>
-    <p><strong>Last Updated:</strong> December 2026</p>
-    <p><strong>1. Local Game Progress:</strong> SkyPulse Airlines stores your airline save data locally on your device. We do not require account registration or collect personal identity profiles on our own servers.</p>
-    <p><strong>2. Advertising (Google AdMob):</strong> Our free-to-play version uses Google AdMob to serve optional rewarded video advertisements. Subject to your platform permissions (such as Apple's App Tracking Transparency prompt on iOS or Google Advertising ID settings / regional GDPR consent on Android), Google Mobile Ads SDK may process device identifiers, coarse IP location, diagnostics, and ad interaction metrics to deliver ads and prevent fraud. Declining personalized tracking still allows full access to gameplay. Learn more at <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
-    <p><strong>3. In-App Purchases (Apple StoreKit &amp; Google Play Billing):</strong> All optional in-app purchases (such as Remove Ads Forever) are processed securely and directly by Apple App Store or Google Play. We never access or store your payment card details.</p>
-    <hr style="border-color: rgba(255,255,255,0.1); margin: 16px 0;" />
-    <p><strong>中文摘要：</strong>《云途航司》（iOS / iPadOS / macOS / Android）将您的游戏存档安全保存在设备本地，无需注册账号。游戏内置可选的 Google AdMob 激励视频广告及 Apple App Store / Google Play 官方内购服务；广告服务可能依据您系统的隐私授权处理设备广告标识符、基于 IP 的大致位置与诊断数据，用于投放广告与防范欺诈（拒绝个性化追踪完全不影响正常游玩与领取奖励）。如有任何问题或需协助恢复购买，欢迎随时发送邮件至上方支持邮箱联系我们。</p>
+  <!-- Core Features -->
+  <section id="features">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-tag">FLIGHT DECK ENGINEERING</div>
+        <h2 class="sec-title" data-zh="为航空迷与双屏硬件党量身打造" data-en="Crafted for Aviation Geeks & Dual-Screen Lovers">为航空迷与双屏硬件党量身打造</h2>
+        <p class="sec-sub" data-zh="iOS 端纯原生 Swift + Metal/SceneKit，Android 端 100% 纯原生 Kotlin + OpenGL ES 3.0，双端丝滑高帧。" data-en="Built natively with Swift on Apple platforms and Kotlin + OpenGL ES 3.0 on Android for uncompromising 120Hz fluidity.">iOS 端纯原生 Swift + Metal/SceneKit，Android 端 100% 纯原生 Kotlin + OpenGL ES 3.0，双端丝滑高帧。</p>
+      </div>
+
+      <div class="bento-grid">
+        <div class="bento-card">
+          <span class="bento-icon">🌍</span>
+          <h3 data-zh="120Hz 昼夜 3D 极光航图" data-en="120Hz Day/Night 3D Globe">120Hz 昼夜 3D 极光航图</h3>
+          <p data-zh="实时计算太阳晨昏线、城市夜景万家灯火与大气菲涅尔辉光。拉通跨太平洋大圆航线，静赏百架航班流光起降。" data-en="Real-time solar terminator, glowing city night lights, and great-circle aurora flight paths across 366 real airports.">实时计算太阳晨昏线、城市夜景万家灯火与大气菲涅尔辉光。拉通跨太平洋大圆航线，静赏百架航班流光起降。</p>
+        </div>
+        <div class="bento-card">
+          <span class="bento-icon">🎮</span>
+          <h3 data-zh="折叠屏悬停秒变 3DS 双屏塔台" data-en="Auto 3DS Foldable Cockpit">折叠屏悬停秒变 3DS 双屏塔台</h3>
+          <p data-zh="硬件级铰链姿态感知：机身半折 115° 立于桌面自动切为「上屏纯净 3D 地球 + 下屏空客四舱电门推杆」，展开即享分栏调度。" data-en="Hardware hinge posture detection automatically transforms half-folded devices into a 3DS top-globe + bottom-throttle flight deck.">硬件级铰链姿态感知：机身半折 115° 立于桌面自动切为「上屏纯净 3D 地球 + 下屏空客四舱电门推杆」，展开即享分栏调度。</p>
+        </div>
+        <div class="bento-card">
+          <span class="bento-icon">🛫</span>
+          <h3 data-zh="C919 领衔 96 款真机蓝图" data-en="96 Real Aircraft Blueprints">C919 领衔 96 款真机蓝图</h3>
+          <p data-zh="涵盖国产 C909/C919/C929、波音、空客全系客货机及超音速协和号，内置对称手绘涂装工坊定制专属航司尾翼徽章。" data-en="From regional turboprops and C919/A350 widebodies to dedicated freighters and supersonic Concorde, plus a live logo studio.">涵盖国产 C909/C919/C929、波音、空客全系客货机及超音速协和号，内置对称手绘涂装工坊定制专属航司尾翼徽章。</p>
+        </div>
+        <div class="bento-card">
+          <span class="bento-icon">⛽</span>
+          <h3 data-zh="期货锁油与 AI 航司并购战" data-en="Fuel Hedging & Hostile M&A">期货锁油与 AI 航司并购战</h3>
+          <p data-zh="趁国际油价暴跌抄底航油期货锁仓，在黄金航线发起单线价格战，逐步增持股份直至 100% 全资吞并竞争对手航司！" data-en="Lock in low jet fuel futures, wage route-by-route fare wars, and acquire 100% equity in rival AI carriers.">趁国际油价暴跌抄底航油期货锁仓，在黄金航线发起单线价格战，逐步增持股份直至 100% 全资吞并竞争对手航司！</p>
+        </div>
+        <div class="bento-card">
+          <span class="bento-icon">🥂</span>
+          <h3 data-zh="24 张星光名流卡 & 小飞书" data-en="24 VIP Cards & Social Feed">24 张星光名流卡 & 小飞书</h3>
+          <p data-zh="执飞全球航线偶遇各界传奇名流登机，集齐图鉴免费解锁梦想客机与超音速座驾；随时刷「小飞书」看乘客真实锐评。" data-en="Meet 24 VIP celebrities onboard to unlock flagship aircraft rewards and read live passenger reactions on AeroNote.">执飞全球航线偶遇各界传奇名流登机，集齐图鉴免费解锁梦想客机与超音速座驾；随时刷「小飞书」看乘客真实锐评。</p>
+        </div>
+        <div class="bento-card">
+          <span class="bento-icon">🛡️</span>
+          <h3 data-zh="零强制广告 · 免注册离线躺赚" data-en="Zero Forced Ads & Idle Reports">零强制广告 · 免注册离线躺赚</h3>
+          <p data-zh="绝无强制弹出的插屏广告，无需注册账号，万米高空飞行模式下照样畅玩！后台挂机自动按班表执飞并结算运营周报。" data-en="Zero forced interstitial ads, no sign-up required, airplane-mode friendly, with full offline fleet earnings reports.">绝无强制弹出的插屏广告，无需注册账号，万米高空飞行模式下照样畅玩！后台挂机自动按班表执飞并结算运营周报。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Real Gameplay Screenshots -->
+  <section id="gallery" style="padding-top:16px;">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-tag">IN-GAME COCKPIT</div>
+        <h2 class="sec-title" data-zh="100% 实机运行画面" data-en="100% Real In-Game Footage">100% 实机运行画面</h2>
+        <p class="sec-sub" data-zh="内置 36 国语言、高空巡航 Lo-Fi 电台与真实空客客舱双音铃音效。" data-en="Supports 36 languages, high-altitude Lo-Fi cruise radio, and authentic Airbus cabin chimes."></p>
+      </div>
+
+      <div class="gallery-scroll">
+        <div class="gallery-item">
+          <img src="assets/shot_globe.jpg" alt="3D Globe" loading="lazy" />
+          <div class="gallery-cap" data-zh="3D 昼夜地球航图" data-en="3D Day/Night Globe">3D 昼夜地球航图</div>
+        </div>
+        <div class="gallery-item">
+          <img src="assets/shot_3ds.jpg" alt="3DS Cockpit" loading="lazy" />
+          <div class="gallery-cap" data-zh="3DS 上下双屏操控台" data-en="3DS Dual-Screen">3DS 上下双屏操控台</div>
+        </div>
+        <div class="gallery-item">
+          <img src="assets/shot_fleet.jpg" alt="96 Aircraft Fleet" loading="lazy" />
+          <div class="gallery-cap" data-zh="C919 等 96 款发光蓝图" data-en="96 Jet Blueprints">C919 等 96 款发光蓝图</div>
+        </div>
+        <div class="gallery-item">
+          <img src="assets/shot_routes.jpg" alt="Route Fare Wars" loading="lazy" />
+          <div class="gallery-cap" data-zh="单线价格战与收益榜" data-en="Route Fare Wars">单线价格战与收益榜</div>
+        </div>
+        <div class="gallery-item">
+          <img src="assets/shot_cards.jpg" alt="24 VIP Celebrity Cards" loading="lazy" />
+          <div class="gallery-cap" data-zh="24 张星光名流卡图鉴" data-en="24 VIP Cards">24 张星光名流卡图鉴</div>
+        </div>
+      </div>
+
+      <div class="ipad-banner">
+        <div>
+          <div class="pill-badge" data-zh="🖥️ 大屏与折叠屏生产力级适配" data-en="🖥️ Built for iPad, Foldables & Mac">🖥️ 大屏与折叠屏生产力级适配</div>
+          <h3 style="font-size:28px;margin-bottom:12px;" data-zh="左屏看全球起降 · 右屏盯单线利润" data-en="Live 3D Globe on Left · Telemetry on Right">左屏看全球起降 · 右屏盯单线利润</h3>
+          <p style="color:var(--text-muted);font-size:15px;" data-zh="在 iPad、Mac 以及展开态安卓/苹果折叠屏上，自动启用双栏塔台指挥布局；横屏自动切换右侧拇指垂直导航轨，单手握持不挡航图。" data-en="On iPad, Mac, and unfolded book-style foldables, SkyPulse automatically activates a split command center with ergonomic right-hand rail navigation."></p>
+        </div>
+        <img src="assets/shot_ipad.jpg" alt="iPad Split-Screen Airline Command Center" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Dedicated Download Hub -->
+  <section id="download" style="padding-top:20px;">
+    <div class="container">
+      <div class="download-box">
+        <img src="assets/icon.png" alt="SkyPulse Icon" style="width:84px;height:84px;border-radius:20px;margin-bottom:16px;box-shadow:0 12px 32px rgba(87,230,220,0.35);" />
+        <h2 style="font-size:clamp(26px,3.5vw,36px);margin-bottom:10px;" data-zh="各位新任航司总裁，准备起飞！" data-en="Ready for Takeoff, Captain?">各位新任航司总裁，准备起飞！</h2>
+        <p style="color:var(--text-muted);max-width:560px;margin:0 auto 26px;font-size:15px;" data-zh="免费下载，无套路畅玩。安卓手机与折叠屏用户点击右侧绿色按钮即可直接下载官方正式签名 APK 安装包（Android 8.0 及以上）。" data-en="Free to play with zero forced ads. Choose App Store for Apple devices or download our signed native Android APK directly."></p>
+        <div class="cta-row" style="justify-content:center;">
+          <a class="btn-primary" href="https://apps.apple.com/hk/app/%E4%BA%91%E9%80%94%E8%88%AA%E5%8F%B8/id6838982871" target="_blank" rel="noopener">
+            <span style="font-size:22px;"></span>
+            <span data-zh="前往 App Store 下载" data-en="Get it on App Store">前往 App Store 下载</span>
+          </a>
+          <a class="btn-android" href="downloads/SkyPulseAirlines_v1.0.0_release.apk" download="SkyPulseAirlines_v1.0.0_release.apk" onclick="handleApkClick(event)">
+            <span style="font-size:20px;">🤖</span>
+            <span data-zh="下载 Android 安装包 (.APK · 14MB)" data-en="Download Android APK (14MB)">下载 Android 安装包 (.APK · 14MB)</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Support & Privacy Policy (Required for App Store / Google Play / AdMob) -->
+  <section style="padding-top:16px;">
+    <div class="container legal-grid">
+      <div class="legal-card" id="support">
+        <h2 data-zh="🛠️ 技术支持 · Support" data-en="🛠️ Support">🛠️ 技术支持 · Support</h2>
+        <p>如在航线经营、本地存档或恢复 App Store / Google Play 内购时遇到任何问题，或有新机型与玩法建议，欢迎随时联系独立开发者（来信请附设备型号与系统版本）：</p>
+        <p lang="en">Thank you for playing <strong>SkyPulse Airlines (云途航司)</strong> on iOS, iPadOS, macOS, and Android! For gameplay questions, bug reports, or assistance restoring purchases (available anytime via the in-game Store), reach us at:</p>
+        <ul>
+          <li>Email: <a href="mailto:q980516@gmail.com">q980516@gmail.com</a></li>
+          <li>GitHub Issues: <a href="https://github.com/q980516-cmd/SkyPulseAirlines/issues" target="_blank" rel="noopener">github.com/q980516-cmd/SkyPulseAirlines/issues</a></li>
+        </ul>
+      </div>
+
+      <div class="legal-card" id="privacy">
+        <h2 data-zh="🔒 隐私政策 · Privacy Policy" data-en="🔒 Privacy Policy">🔒 隐私政策 · Privacy Policy</h2>
+        <p><strong>更新日期 / Last Updated:</strong> 2026-12</p>
+        <p><strong>1. 本地存档与免注册：</strong>《云途航司》无需注册账号，您的航司存档安全保存在设备本地，开发者服务器不收集个人身份档案。No account is required; airline saves remain locally on your device.</p>
+        <p><strong>2. 可选激励广告（Google AdMob）：</strong>免费版集成 Google AdMob 提供自愿点击的激励视频广告。依据您在系统中的授权（如 iOS 的 ATT 跟踪许可或 Android 广告 ID / 欧洲 GDPR 同意选项），Google Mobile Ads SDK 可能处理设备标识符、基于 IP 的大致位置、广告互动及崩溃诊断信息以投放广告与防范欺诈；拒绝跟踪完全不影响正常游玩。详见 <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>。</p>
+        <p><strong>3. 应用内购买（Apple StoreKit / Google Play Billing）：</strong>所有可选内购（如终身免广告黑卡）均由 Apple 或 Google 官方安全结算，开发者无法访问或存储您的支付卡信息。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 SkyPulse Airlines (云途航司) · Crafted with ❤️ for Aviation Enthusiasts · <a href="app-ads.txt">app-ads.txt</a></p>
+  </footer>
+
+  <!-- Copy Toast -->
+  <div id="toast">✅ 已复制兑换码 SKYPULSE！进游戏【设置 → 礼包兑换码】即可领取</div>
+
+  <!-- WeChat / In-App Browser Helper Overlay -->
+  <div id="wx-mask" onclick="this.style.display='none'">
+    <div class="wx-card" onclick="event.stopPropagation()">
+      <h3 style="color:var(--cyan);margin-bottom:8px;">↗️ 请在系统浏览器中打开下载</h3>
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:14px;">检测到当前处于微信/小红书内置浏览器，可能会拦截 .apk 安装包下载。请点击右上角 <strong>「⋯」</strong> 选择 <strong>「在默认浏览器打开」</strong> 即可秒速下载安装！</p>
+      <button class="copy-btn" style="width:100%;padding:9px;" onclick="document.getElementById('wx-mask').style.display='none'">我知道啦</button>
+    </div>
   </div>
+
+  <script>
+    // Language Switcher
+    let currentLang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'zh';
+    function applyLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : 'en';
+      document.querySelectorAll('[data-zh]').forEach(el => {
+        el.textContent = el.getAttribute(lang === 'zh' ? 'data-zh' : 'data-en');
+      });
+      const appleBtn = document.getElementById('apple-main-btn');
+      if (appleBtn) {
+        appleBtn.href = lang === 'zh'
+          ? 'https://apps.apple.com/hk/app/%E4%BA%91%E9%80%94%E8%88%AA%E5%8F%B8/id6838982871'
+          : 'https://apps.apple.com/us/app/%E4%BA%91%E9%80%94%E8%88%AA%E5%8F%B8/id6838982871';
+      }
+    }
+    function toggleLang() {
+      applyLang(currentLang === 'zh' ? 'en' : 'zh');
+    }
+    if (!(navigator.language || '').toLowerCase().startsWith('zh')) {
+      applyLang('en');
+    }
+
+    // Gift Code Copy
+    function copyGiftCode() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText('SKYPULSE');
+      }
+      const t = document.getElementById('toast');
+      t.textContent = currentLang === 'zh'
+        ? '✅ 已复制兑换码 SKYPULSE！进游戏【设置 → 礼包兑换码】即可领取'
+        : '✅ Copied SKYPULSE! Redeem via Settings → Gift Code in game.';
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    // Smart WeChat / Xiaohongshu WebView Check for Android APK
+    function handleApkClick(e) {
+      const ua = navigator.userAgent.toLowerCase();
+      if (ua.includes('micromessenger') || ua.includes('xhsdiscover')) {
+        e.preventDefault();
+        document.getElementById('wx-mask').style.display = 'block';
+      }
+    }
+
+    // Animated Flighty Starfield & Great-Circle Flight Arcs Canvas
+    (function () {
+      const canvas = document.getElementById('sky-canvas');
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      const stars = Array.from({ length: 65 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: Math.random() * 1.6 + 0.5,
+        s: Math.random() * 1.8 + 0.6,
+        p: Math.random() * Math.PI * 2
+      }));
+      const routes = [
+        { x1: 0.08, y1: 0.72, cx: 0.36, cy: 0.14, x2: 0.68, y2: 0.48, c: '#57e6dc', speed: 0.16, off: 0.1 },
+        { x1: 0.22, y1: 0.82, cx: 0.54, cy: 0.22, x2: 0.90, y2: 0.36, c: '#bc93ff', speed: 0.12, off: 0.55 },
+        { x1: 0.14, y1: 0.42, cx: 0.48, cy: 0.08, x2: 0.84, y2: 0.66, c: '#ffcb47', speed: 0.14, off: 0.8 }
+      ];
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = canvas.clientWidth;
+        h = canvas.clientHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function qPoint(r, t) {
+        const u = 1 - t;
+        return {
+          x: (u * u * r.x1 + 2 * u * t * r.cx + t * t * r.x2) * w,
+          y: (u * u * r.y1 + 2 * u * t * r.cy + t * t * r.y2) * h
+        };
+      }
+
+      function draw(ms) {
+        const t = ms * 0.001;
+        ctx.clearRect(0, 0, w, h);
+        for (const st of stars) {
+          const a = 0.2 + 0.55 * (0.5 + 0.5 * Math.sin(t * st.s + st.p));
+          ctx.fillStyle = `rgba(225,240,255,${a.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        for (const r of routes) {
+          ctx.strokeStyle = r.c + '26';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 6]);
+          ctx.beginPath();
+          ctx.moveTo(r.x1 * w, r.y1 * h);
+          ctx.quadraticCurveTo(r.cx * w, r.cy * h, r.x2 * w, r.y2 * h);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const prog = (t * r.speed + r.off) % 1;
+          const p = qPoint(r, prog);
+          ctx.fillStyle = r.c;
+          ctx.shadowColor = r.c;
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    })();
+  </script>
 </body>
 </html>
